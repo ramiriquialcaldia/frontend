@@ -1,3 +1,4 @@
+﻿import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
@@ -18,13 +19,13 @@ export interface SesionUsuario {
 })
 export class AuthService {
   // URLs de tus endpoints
-  private urlLogin = 'http://127.0.0.1:8000/usuarios/login';
-  private urlPanel = 'http://127.0.0.1:8000/consultas/panel';
-  private urlCompletar = 'http://127.0.0.1:8000/usuarios/completar-registro';
-  private urlPreCrear = 'http://127.0.0.1:8000/usuarios/pre-crear';
-  private urlPersonas = 'http://127.0.0.1:8000/personas';
-  private urlAutorizaciones = 'http://127.0.0.1:8000/autorizaciones';
-  private urlValoracion = 'http://127.0.0.1:8000/valoracion';
+  private urlLogin = `${environment.apiUrl}/usuarios/login`;
+  private urlPanel = `${environment.apiUrl}/consultas/panel`;
+  private urlCompletar = `${environment.apiUrl}/usuarios/completar-registro`;
+  private urlPreCrear = `${environment.apiUrl}/usuarios/pre-crear`;
+  private urlPersonas = `${environment.apiUrl}/personas`;
+  private urlAutorizaciones = `${environment.apiUrl}/autorizaciones`;
+  private urlValoracion = `${environment.apiUrl}/valoracion`;
 
   // Variable en memoria donde queda almacenada la sesión
   public sesionActual: SesionUsuario | null = null;
@@ -90,7 +91,7 @@ obtenerDatosPanel(datosSesion?: SesionUsuario | null): Observable<any> {
 
 // Agrega este método dentro de la clase AuthService:
 actualizarEstadoPersona(personaId: number, nuevoEstado: string, rolUsuario: string): Observable<any> {
-  return this.http.patch(`http://127.0.0.1:8000/personas/${personaId}/estado`, {
+  return this.http.patch(`${environment.apiUrl}/personas/${personaId}/estado`, {
     Estado: nuevoEstado,
     RolUsuario: rolUsuario
   });
@@ -129,7 +130,7 @@ actualizarEstadoPersona(personaId: number, nuevoEstado: string, rolUsuario: stri
       Dispositivo: detalleExtra || (typeof navigator !== 'undefined' ? navigator.userAgent : 'Web')
     };
 
-    this.http.post('http://127.0.0.1:8000/trazabilidad', payload).subscribe({
+    this.http.post(`${environment.apiUrl}/trazabilidad`, payload).subscribe({
       next: () => console.log(`🔒 Auditoría registrada: ${accion}`),
       error: (err) => console.error('Error al registrar auditoría:', err)
     });
@@ -147,19 +148,19 @@ actualizarEstadoPersona(personaId: number, nuevoEstado: string, rolUsuario: stri
   subirFotoPersona(archivo: File | Blob, nombreArchivo: string = 'foto.jpg'): Observable<{ url: string }> {
     const formData = new FormData();
     formData.append('file', archivo, nombreArchivo);
-    return this.http.post<{ url: string }>('http://127.0.0.1:8000/archivos/subir-foto', formData);
+    return this.http.post<{ url: string }>(`${environment.apiUrl}/archivos/subir-foto`, formData);
   }
 
   // Subir PDF o documento soporte -> retorna la URL para guardar en BD
   subirDocumentoPdf(archivo: File): Observable<{ url: string }> {
     const formData = new FormData();
     formData.append('file', archivo);
-    return this.http.post<{ url: string }>('http://127.0.0.1:8000/archivos/subir-documento', formData);
+    return this.http.post<{ url: string }>(`${environment.apiUrl}/archivos/subir-documento`, formData);
   }
 
   actualizarDocumentoAutorizacion(personaId: number, urlPdf: string): Observable<any> {
     return this.http.patch(
-      `http://127.0.0.1:8000/autorizaciones/persona/${personaId}/documento`,
+      `${environment.apiUrl}/autorizaciones/persona/${personaId}/documento`,
       { UbicacionDocumentoFisico: urlPdf }
     );
   }
@@ -173,36 +174,36 @@ actualizarEstadoPersona(personaId: number, nuevoEstado: string, rolUsuario: stri
     UrlDocumento: string;
     SubidoPor?: string;
   }): Observable<any> {
-    return this.http.post('http://127.0.0.1:8000/documentos', datos);
+    return this.http.post(`${environment.apiUrl}/documentos`, datos);
   }
 
   // Listar todos los documentos PDF de una persona
   obtenerDocumentosPersona(personaId: number): Observable<any> {
-    return this.http.get(`http://127.0.0.1:8000/documentos/persona/${personaId}`);
+    return this.http.get(`${environment.apiUrl}/documentos/persona/${personaId}`);
   }
 
   descargarHojaVidaWord(personaId: number): Observable<Blob> {
-    return this.http.get(`http://127.0.0.1:8000/exportar/hoja-vida/${personaId}`, {
+    return this.http.get(`${environment.apiUrl}/exportar/hoja-vida/${personaId}`, {
       responseType: 'blob'
     });
   }
 
   descargarValoracionesWord(personaId: number): Observable<Blob> {
-    return this.http.get(`http://127.0.0.1:8000/exportar/valoraciones/${personaId}`, {
+    return this.http.get(`${environment.apiUrl}/exportar/valoraciones/${personaId}`, {
       responseType: 'blob'
     });
   }
 
   generarIndicadorIA(personaId: number): Observable<any> {
-    return this.http.post(`http://127.0.0.1:8000/indicadores/generar/${personaId}`, {});
+    return this.http.post(`${environment.apiUrl}/indicadores/generar/${personaId}`, {});
   }
   
   listarUsuariosGestion(): Observable<any> {
-    return this.http.get('http://127.0.0.1:8000/usuarios/gestion');
+    return this.http.get(`${environment.apiUrl}/usuarios/gestion`);
   }
 
   cambiarEstadoUsuario(usuarioId: number, estadoActivo: boolean): Observable<any> {
-    return this.http.patch(`http://127.0.0.1:8000/usuarios/${usuarioId}/estado`, {
+    return this.http.patch(`${environment.apiUrl}/usuarios/${usuarioId}/estado`, {
       EstadoActivo: estadoActivo,
       UsuarioResponsableId: this.sesionActual?.id_usuario || null
     });
