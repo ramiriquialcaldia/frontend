@@ -210,4 +210,23 @@ actualizarEstadoPersona(personaId: number, nuevoEstado: string, rolUsuario: stri
   }
 
 
+    // Visualizar fotografías y PDF almacenados en Azure
+  urlVisualizacionArchivo(url: string | null | undefined): string {
+    if (!url) return '';
+
+    const patron = /^https:\/\/centrovidaramiriqui\.blob\.core\.windows\.net\/(alcaldia-fotos|alcaldia-documentos)\/([a-f0-9]{32}\.(jpg|jpeg|png|webp|pdf))$/;
+
+    const resultado = url.match(patron);
+
+    if (resultado) {
+      const contenedor = resultado[1];
+      const nombre = resultado[2];
+
+      return `${environment.apiUrl}/archivos/ver/${contenedor}/${nombre}`;
+    }
+
+    return '';
+  }
+
+
 }

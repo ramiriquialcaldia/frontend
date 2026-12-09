@@ -612,8 +612,9 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
     this.subiendoPdf = true;
     this.authService.subirDocumentoPdf(file).subscribe({
       next: (res) => {
-        this.urlPdfTexto = res.url;
-        this.urlPdfVisor = this.sanitizer.bypassSecurityTrustResourceUrl(res.url);
+        // this.urlPdfTexto = res.url;
+        // this.urlPdfVisor = this.sanitizer.bypassSecurityTrustResourceUrl(res.url);
+        this.verPdfEnVisor(res.url);
 
         // Si estamos dentro del expediente de una persona, guardamos en DOCUMENTOS_PERSONAS
         if (this.personaSeleccionada && this.personaSeleccionada.Id) {
@@ -652,11 +653,25 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
   }
 
   // Función para abrir cualquier URL de PDF guardada en la BD dentro del visor
+  // verPdfEnVisor(url: string): void {
+  //   if (!url) return;
+  //   this.urlPdfTexto = url;
+  //   this.urlPdfVisor = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  // }
   verPdfEnVisor(url: string): void {
-    if (!url) return;
-    this.urlPdfTexto = url;
-    this.urlPdfVisor = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  if (!url) return;
+
+  const urlVisualizacion = this.urlVisualizacionArchivo(url);
+
+  if (!urlVisualizacion) {
+    alert('No se pudo obtener la dirección del archivo.');
+    return;
   }
+
+  this.urlPdfTexto = url;
+  this.urlPdfVisor =
+    this.sanitizer.bypassSecurityTrustResourceUrl(urlVisualizacion);
+}
 
   exportarWordHojaVida(): void {
     if (!this.personaSeleccionada) return;
@@ -753,4 +768,10 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
     this.authService.cerrarSesion();
     this.router.navigate(['/login']);
   }
+
+    // Visualizar archivos almacenados en Azure
+  urlVisualizacionArchivo(url: string | null | undefined): string {
+    return this.authService.urlVisualizacionArchivo(url);
+  }
+
 }
