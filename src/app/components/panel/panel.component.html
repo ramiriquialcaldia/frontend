@@ -305,7 +305,7 @@
 
     <!-- Fotografía del Adulto Mayor si existe -->
     <div *ngIf="personaSeleccionada.Foto" style="text-align: center; margin: 10px 0 16px 0;">
-      <img [src]="urlVisualizacionArchivo(personaSeleccionada.Foto)" alt="Foto Adulto Mayor"
+      <img [src]="fotoSeleccionada$ | async" alt="Foto Adulto Mayor"
            style="width: 115px; height: 115px; object-fit: cover; border-radius: 50%; border: 3px solid #0056b3; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" />
     </div>
 
@@ -760,7 +760,7 @@
 
           <!-- Previsualización de la Foto cargada -->
           <div *ngIf="nuevaPersona.Foto && !camaraActiva" style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
-            <img [src]="urlVisualizacionArchivo(nuevaPersona.Foto)" alt="Foto previa" style="width: 75px; height: 75px; object-fit: cover; border-radius: 50%; border: 2px solid #28a745;" />
+            <img [src]="fotoNueva$ | async" alt="Foto previa" style="width: 75px; height: 75px; object-fit: cover; border-radius: 50%; border: 2px solid #28a745;" />
             <span style="font-size: 12px; color: #28a745; font-weight: bold;">✓ Fotografía lista para guardar en BD</span>
           </div>
         </div>

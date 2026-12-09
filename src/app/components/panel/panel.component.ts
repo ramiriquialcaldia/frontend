@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService, SesionUsuario } from '../../services/auth.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Observable, map, catchError, of } from 'rxjs';
 
 
 @Component({
@@ -40,6 +41,9 @@ export class PanelComponent implements OnInit {
   puedeRegistrarPersona: boolean = false;
   esSoloContratista: boolean = false;
   puedeVerAutorizacion: boolean = false;
+
+  fotoSeleccionada$: Observable<string> | null = null;
+  fotoNueva$: Observable<string> | null = null;
 
 
 
@@ -201,6 +205,8 @@ export class PanelComponent implements OnInit {
   // Al hacer clic en una persona de la tabla general
   seleccionarPersona(persona: any): void {
     this.personaSeleccionada = persona;
+    this.fotoSeleccionada$ = this.obtenerFoto(persona.Foto);
+    this.urlPdfTexto = '';
 
     this.urlPdfVisor = null;
     this.cargarDocumentosDePersona(persona.Id);
@@ -530,6 +536,7 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
         this.subiendoFoto = false;
         // Guarda únicamente la dirección/URL en el modelo que va a SQL Server
         this.nuevaPersona.Foto = res.url;
+        this.fotoNueva$ = this.obtenerFoto(res.url);
       },
       error: (err) => {
         this.subiendoFoto = false;
@@ -572,7 +579,8 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
           this.authService.subirFotoPersona(blob, 'captura_camara.jpg').subscribe({
             next: (res) => {
               this.subiendoFoto = false;
-              this.nuevaPersona.Foto = res.url; // Dirección guardada para la BD
+              this.nuevaPersona.Foto = res.url;
+              this.fotoNueva$ = this.obtenerFoto(res.url); // Dirección guardada para la BD
               this.detenerCamara();
             },
             error: (err) => {
@@ -658,19 +666,44 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
   //   this.urlPdfTexto = url;
   //   this.urlPdfVisor = this.sanitizer.bypassSecurityTrustResourceUrl(url);
   // }
-  verPdfEnVisor(url: string): void {
-  if (!url) return;
+verPdfEnVisor(url: string): void {
 
-  const urlVisualizacion = this.urlVisualizacionArchivo(url);
-
-  if (!urlVisualizacion) {
-    alert('No se pudo obtener la dirección del archivo.');
-    return;
-  }
+  if (!url || !this.urlVisualizacionArchivo(url)) return;
 
   this.urlPdfTexto = url;
-  this.urlPdfVisor =
-    this.sanitizer.bypassSecurityTrustResourceUrl(urlVisualizacion);
+  this.urlPdfVisor = null;
+
+  const personaId = this.personaSeleccionada?.Id;
+
+  this.authService.obtenerUrlVisualizacion(url).subscribe({
+    next: (res) => {
+
+      if (
+        this.personaSeleccionada?.Id !== personaId ||
+        this.urlPdfTexto !== url
+      ) return;
+
+      const enlace = new URL(res.url);
+      const original = new URL(url);
+
+      if (
+        enlace.origin !==
+          'https://centrovidaramiriqui.blob.core.windows.net' ||
+        enlace.pathname !== original.pathname ||
+        !enlace.searchParams.has('sig')
+      ) {
+        alert('Enlace de visualización inválido.');
+        return;
+      }
+
+      this.urlPdfVisor =
+        this.sanitizer.bypassSecurityTrustResourceUrl(res.url);
+    },
+
+    error: () => {
+      alert('No se pudo visualizar el PDF.');
+    }
+  });
 }
 
   exportarWordHojaVida(): void {
@@ -773,5 +806,17 @@ cambiarEstadoPersona(persona: any, event: MouseEvent): void {
   urlVisualizacionArchivo(url: string | null | undefined): string {
     return this.authService.urlVisualizacionArchivo(url);
   }
+
+  obtenerFoto(url: string): Observable<string> {
+
+  if (!url || !this.urlVisualizacionArchivo(url)) {
+    return of('');
+  }
+
+  return this.authService.obtenerUrlVisualizacion(url).pipe(
+    map(res => res.url),
+    catchError(() => of(''))
+  );
+}
 
 }

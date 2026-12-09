@@ -12,6 +12,8 @@ export interface SesionUsuario {
   rol: string;
   estado: string;
   primer_ingreso: boolean;
+  access_token: string;
+  token_type: string;
 }
 
 @Injectable({
@@ -227,6 +229,15 @@ actualizarEstadoPersona(personaId: number, nuevoEstado: string, rolUsuario: stri
 
     return '';
   }
+
+  obtenerUrlVisualizacion(
+  url: string | null | undefined
+): Observable<{ url: string }> {
+
+  const endpoint = this.urlVisualizacionArchivo(url);
+
+  return this.http.get<{ url: string }>(endpoint);
+}
 
 
 }
